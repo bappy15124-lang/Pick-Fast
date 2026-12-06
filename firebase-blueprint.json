@@ -1,0 +1,740 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Public display profile and account status for a PICE FAST user account.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "photoUrl": { "type": "string", "maxLength": 500 },
+        "activeMode": { "type": "string", "enum": ["customer", "rider", "restaurant"] },
+        "status": { "type": "string", "enum": ["active", "suspended", "blocked"] },
+        "language": { "type": "string", "enum": ["en", "bn"] },
+        "lastLoginAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "activeMode", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII and wallet balance for a PICE FAST user.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "defaultAddressId": { "type": "string", "maxLength": 128 },
+        "walletBalance": { "type": "number" },
+        "acceptedTerms": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "walletBalance", "updatedAt"]
+    },
+    "CustomerAddress": {
+      "title": "CustomerAddress",
+      "description": "Saved delivery address with Alamdanga service zone details and optional coordinates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "zoneId": { "type": "string", "maxLength": 128 },
+        "areaName": { "type": "string", "maxLength": 120 },
+        "road": { "type": "string", "maxLength": 120 },
+        "house": { "type": "string", "maxLength": 120 },
+        "landmark": { "type": "string", "maxLength": 150 },
+        "contactPhone": { "type": "string", "maxLength": 32 },
+        "formattedAddress": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "placeId": { "type": "string", "maxLength": 200 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "instructions": { "type": "string", "maxLength": 250 },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "label", "formattedAddress", "lat", "lng", "isDefault", "createdAt", "updatedAt"]
+    },
+    "UserFavorite": {
+      "title": "UserFavorite",
+      "description": "Customer favorite restaurant or food item persisted per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "targetType": { "type": "string", "enum": ["restaurant", "food"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "price": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetType", "targetId", "restaurantId", "name", "createdAt"]
+    },
+    "UserRoleRecord": {
+      "title": "UserRoleRecord",
+      "description": "Authoritative RBAC role assignments managed by admins.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "roles": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "roles", "updatedAt"]
+    },
+    "ServiceArea": {
+      "title": "ServiceArea",
+      "description": "Admin-configured service zone in Alamdanga Upazila / Bangladesh with zone delivery fee.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "nameBn": { "type": "string", "maxLength": 100 },
+        "upazila": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "division": { "type": "string", "maxLength": 80 },
+        "deliveryFee": { "type": "number" },
+        "freeDeliveryThreshold": { "type": "number" },
+        "estimatedMinutes": { "type": "integer" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "upazila", "district", "deliveryFee", "estimatedMinutes", "lat", "lng", "isActive", "updatedAt"]
+    },
+    "PlatformSetting": {
+      "title": "PlatformSetting",
+      "description": "Admin-managed platform delivery and operational settings.",
+      "type": "object",
+      "properties": {
+        "freeDeliveryThreshold": { "type": "number" },
+        "codEnabled": { "type": "boolean" },
+        "walletEnabled": { "type": "boolean" },
+        "supportPhone": { "type": "string", "maxLength": 40 },
+        "serviceNotice": { "type": "string", "maxLength": 300 },
+        "cancellationWindowMinutes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["freeDeliveryThreshold", "codEnabled", "walletEnabled", "updatedAt"]
+    },
+    "Banner": {
+      "title": "Banner",
+      "description": "Dynamic promotional banner shown on Customer Home dashboard.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "titleBn": { "type": "string", "maxLength": 80 },
+        "subtitle": { "type": "string", "maxLength": 120 },
+        "subtitleBn": { "type": "string", "maxLength": 120 },
+        "badgeText": { "type": "string", "maxLength": 40 },
+        "ctaLabel": { "type": "string", "maxLength": 40 },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "targetRestaurantId": { "type": "string", "maxLength": 128 },
+        "priority": { "type": "integer" },
+        "isActive": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "isActive", "priority", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Dynamic food category item for discovery filtering.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "nameBn": { "type": "string", "maxLength": 60 },
+        "iconKey": { "type": "string", "maxLength": 40 },
+        "sortOrder": { "type": "integer" },
+        "isActive": { "type": "boolean" }
+      },
+      "required": ["slug", "name", "sortOrder", "isActive"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Admin-managed promo code coupon for checkout discount calculation.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "titleBn": { "type": "string", "maxLength": 120 },
+        "discountType": { "type": "string", "enum": ["percent", "flat"] },
+        "value": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "maxDiscount": { "type": "number" },
+        "isActive": { "type": "boolean" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "title", "discountType", "value", "minOrderAmount", "maxDiscount", "isActive", "updatedAt"]
+    },
+    "CouponRedemption": {
+      "title": "CouponRedemption",
+      "description": "Per-customer coupon redemption record linked to an order.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "couponCode": { "type": "string", "minLength": 2, "maxLength": 32 },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "discountAmount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "couponCode", "orderId", "discountAmount", "createdAt"]
+    },
+    "Restaurant": {
+      "title": "Restaurant",
+      "description": "Partner restaurant listing visible to customers.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "cuisine": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 400 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "areaName": { "type": "string", "maxLength": 120 },
+        "upazila": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "rating": { "type": "number" },
+        "reviewCount": { "type": "integer" },
+        "prepTimeMin": { "type": "integer" },
+        "deliveryFee": { "type": "number" },
+        "minOrderAmount": { "type": "number" },
+        "commissionRate": { "type": "number" },
+        "openingHours": { "type": "string", "maxLength": 40 },
+        "closingHours": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["open", "closed", "temporarily_unavailable", "busy", "paused_by_admin", "suspended"] },
+        "allowedZoneIds": { "type": "array" },
+        "offerBadge": { "type": "string", "maxLength": 60 },
+        "isFeatured": { "type": "boolean" },
+        "isNew": { "type": "boolean" },
+        "isDeliveryEnabled": { "type": "boolean" },
+        "address": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "isOpen": { "type": "boolean" },
+        "imageUrl": { "type": "string", "maxLength": 500 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "cuisine", "rating", "reviewCount", "prepTimeMin", "deliveryFee", "address", "lat", "lng", "isOpen", "createdAt", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Menu item belonging to a partner restaurant with optional variants, add-ons, and discounts.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "description": { "type": "string", "maxLength": 300 },
+        "ingredients": { "type": "string", "maxLength": 250 },
+        "price": { "type": "number" },
+        "discountPrice": { "type": "number" },
+        "prepTimeMin": { "type": "integer" },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "isAvailable": { "type": "boolean" },
+        "isBestSelling": { "type": "boolean" },
+        "isSpecialOffer": { "type": "boolean" },
+        "rating": { "type": "number" },
+        "variants": { "type": "array" },
+        "addons": { "type": "array" },
+        "spiceLevels": { "type": "array" },
+        "imageUrl": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["restaurantId", "name", "price", "category", "isAvailable"]
+    },
+    "RiderApplication": {
+      "title": "RiderApplication",
+      "description": "Join Rider onboarding application pending admin verification.",
+      "type": "object",
+      "properties": {
+        "applicantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "emergencyPhone": { "type": "string", "maxLength": 32 },
+        "city": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "division": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "upazila": { "type": "string", "maxLength": 80 },
+        "zoneId": { "type": "string", "maxLength": 128 },
+        "vehicleType": { "type": "string", "enum": ["bicycle", "motorbike", "scooter", "car"] },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "licenseNumber": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "nationalIdNumber": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "licenseDocName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "vehicleDocName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "identityDocName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "payoutMethod": { "type": "string", "enum": ["bkash", "nagad", "rocket", "bank", "office_cash"] },
+        "payoutAccount": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "reviewNotes": { "type": "string", "maxLength": 300 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "applicantUid", "fullName", "email", "phone", "city", "vehicleType", "vehiclePlate",
+        "licenseNumber", "nationalIdNumber", "licenseDocName", "vehicleDocName", "identityDocName",
+        "status", "submittedAt", "updatedAt"
+      ]
+    },
+    "RiderProfile": {
+      "title": "RiderProfile",
+      "description": "Approved rider operational profile and real-time duty state.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "division": { "type": "string", "maxLength": 80 },
+        "district": { "type": "string", "maxLength": 80 },
+        "upazila": { "type": "string", "maxLength": 80 },
+        "zoneId": { "type": "string", "maxLength": 128 },
+        "zoneName": { "type": "string", "maxLength": 120 },
+        "vehicleType": { "type": "string", "enum": ["bicycle", "motorbike", "scooter", "car"] },
+        "vehiclePlate": { "type": "string", "maxLength": 32 },
+        "payoutMethod": { "type": "string", "enum": ["bkash", "nagad", "rocket", "bank", "office_cash"] },
+        "payoutAccount": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["approved", "suspended"] },
+        "isOnline": { "type": "boolean" },
+        "currentLat": { "type": "number" },
+        "currentLng": { "type": "number" },
+        "totalDeliveries": { "type": "integer" },
+        "totalEarnings": { "type": "number" },
+        "codCashInHand": { "type": "number" },
+        "settledAmount": { "type": "number" },
+        "failedDeliveries": { "type": "integer" },
+        "rating": { "type": "number" },
+        "ratingCount": { "type": "integer" },
+        "lastOnlineAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "phone", "vehicleType", "vehiclePlate", "status", "isOnline", "totalDeliveries", "totalEarnings", "createdAt", "updatedAt"]
+    },
+    "RiderPayoutRequest": {
+      "title": "RiderPayoutRequest",
+      "description": "Rider payout withdrawal or COD cash settlement request.",
+      "type": "object",
+      "properties": {
+        "riderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "riderName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "requestType": { "type": "string", "enum": ["withdrawal", "cod_settlement"] },
+        "amount": { "type": "number" },
+        "channel": { "type": "string", "enum": ["bkash", "nagad", "rocket", "bank", "office_cash"] },
+        "accountNumber": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "paid"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["riderId", "riderName", "requestType", "amount", "channel", "accountNumber", "status", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Shared PICE FAST order spanning customer, restaurant, and rider lifecycles.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "clientRequestId": { "type": "string", "maxLength": 64 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "customerPhone": { "type": "string", "maxLength": 32 },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "restaurantAddress": { "type": "string", "maxLength": 300 },
+        "restaurantLat": { "type": "number" },
+        "restaurantLng": { "type": "number" },
+        "riderId": { "type": "string", "maxLength": 128 },
+        "riderName": { "type": "string", "maxLength": 120 },
+        "items": { "type": "array" },
+        "subtotal": { "type": "number" },
+        "deliveryFee": { "type": "number" },
+        "discount": { "type": "number" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "total": { "type": "number" },
+        "paymentMethod": { "type": "string", "enum": ["cod", "wallet"] },
+        "paymentStatus": { "type": "string", "enum": ["pending", "paid", "refunded"] },
+        "zoneId": { "type": "string", "maxLength": 128 },
+        "areaName": { "type": "string", "maxLength": 120 },
+        "deliveryAddress": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "deliveryLat": { "type": "number" },
+        "deliveryLng": { "type": "number" },
+        "deliveryNotes": { "type": "string", "maxLength": 250 },
+        "deliveryPin": { "type": "string", "maxLength": 8 },
+        "cancellationReason": { "type": "string", "maxLength": 300 },
+        "status": {
+          "type": "string",
+          "enum": [
+            "placed", "confirmed", "preparing", "ready_for_pickup",
+            "rider_assigned", "picked_up", "on_the_way", "delivered",
+            "cancellation_requested", "cancelled", "delivery_failed", "rejected"
+          ]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderNumber", "customerId", "customerName", "restaurantId", "restaurantName",
+        "restaurantAddress", "restaurantLat", "restaurantLng", "riderId", "items",
+        "subtotal", "deliveryFee", "total", "paymentMethod", "paymentStatus",
+        "deliveryAddress", "deliveryLat", "deliveryLng", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "OrderLiveTracking": {
+      "title": "OrderLiveTracking",
+      "description": "High-frequency live GPS coordinates for an active order delivery.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "riderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "heading": { "type": "number" },
+        "etaMinutes": { "type": "integer" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "riderId", "lat", "lng", "etaMinutes", "updatedAt"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "Verified customer review tied 1:1 to a delivered order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "rating": { "type": "integer" },
+        "foodRating": { "type": "integer" },
+        "deliveryRating": { "type": "integer" },
+        "comment": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "restaurantId", "customerId", "customerName", "rating", "createdAt"]
+    },
+    "ReviewReport": {
+      "title": "ReviewReport",
+      "description": "Report submitted by a user flagging spam or inappropriate review content.",
+      "type": "object",
+      "properties": {
+        "reviewId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 200 },
+        "status": { "type": "string", "enum": ["pending", "reviewed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reviewId", "reporterId", "reason", "status", "createdAt"]
+    },
+    "RefundRequest": {
+      "title": "RefundRequest",
+      "description": "Customer refund request for a cancelled or disputed order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "customerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "amount": { "type": "number" },
+        "reason": { "type": "string", "minLength": 4, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderId", "orderNumber", "customerId", "amount", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-targeted notification event in Firestore.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "body": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "type": { "type": "string", "enum": ["order", "promo", "wallet", "account", "support"] },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "body", "type", "isRead", "createdAt"]
+    },
+    "Complaint": {
+      "title": "Complaint",
+      "description": "Customer formal complaint linked to an order or service.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["food_quality", "rider_behavior", "missing_item", "late_delivery", "app_issue"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 800 },
+        "status": { "type": "string", "enum": ["submitted", "under_review", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetType", "subject", "description", "status", "createdAt", "updatedAt"]
+    },
+    "AccountRequest": {
+      "title": "AccountRequest",
+      "description": "Customer account deactivation or deletion request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "requestType": { "type": "string", "enum": ["deactivate", "delete"] },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 400 },
+        "status": { "type": "string", "enum": ["pending", "processed"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "requestType", "reason", "status", "createdAt"]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable ledger entry for customer wallet credits/debits and rider earnings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "type": { "type": "string", "enum": ["credit", "debit", "rider_earning"] },
+        "amount": { "type": "number" },
+        "description": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "amount", "description", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer or Rider support ticket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userRole": { "type": "string", "enum": ["customer", "rider", "restaurant"] },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 120 },
+        "category": { "type": "string", "enum": ["order_issue", "delivery_delay", "payment", "account", "other"] },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "userRole", "subject", "category", "status", "createdAt", "updatedAt"]
+    },
+    "SupportMessage": {
+      "title": "SupportMessage",
+      "description": "Message inside a support ticket conversation thread.",
+      "type": "object",
+      "properties": {
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderRole": { "type": "string", "enum": ["customer", "rider", "restaurant", "support"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ticketId", "senderId", "senderRole", "body", "createdAt"]
+    },
+    "RestaurantApplication": {
+      "title": "RestaurantApplication",
+      "description": "Partner restaurant registration and business verification application pending admin approval.",
+      "type": "object",
+      "properties": {
+        "applicantUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "phone": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "address": { "type": "string", "minLength": 3, "maxLength": 300 },
+        "areaName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "upazila": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "district": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "zoneId": { "type": "string", "maxLength": 128 },
+        "cuisine": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 400 },
+        "openingHours": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "closingHours": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "nidNumber": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "tradeLicenseNumber": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "payoutMethod": { "type": "string", "enum": ["bkash", "nagad", "rocket", "bank", "office_cash"] },
+        "payoutAccount": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "identityDocName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "businessDocName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "restaurantPhotoName": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "coverImageUrl": { "type": "string", "maxLength": 500 },
+        "lat": { "type": "number" },
+        "lng": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended", "blocked"] },
+        "reviewNotes": { "type": "string", "maxLength": 300 },
+        "submittedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "applicantUid", "restaurantName", "ownerName", "phone", "email",
+        "address", "areaName", "upazila", "district", "cuisine", "description",
+        "openingHours", "closingHours", "nidNumber", "tradeLicenseNumber",
+        "payoutMethod", "payoutAccount", "identityDocName", "businessDocName",
+        "restaurantPhotoName", "status", "submittedAt", "updatedAt"
+      ]
+    },
+    "RestaurantStaffMember": {
+      "title": "RestaurantStaffMember",
+      "description": "Authorized staff account linked to a partner restaurant.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "maxLength": 200 },
+        "role": { "type": "string", "enum": ["manager", "kitchen"] },
+        "isActive": { "type": "boolean" },
+        "addedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "restaurantId", "displayName", "role", "isActive", "addedBy", "createdAt", "updatedAt"]
+    },
+    "RestaurantSettlementRequest": {
+      "title": "RestaurantSettlementRequest",
+      "description": "Restaurant owner payout settlement request processed by PICE FAST Finance Admin.",
+      "type": "object",
+      "properties": {
+        "restaurantId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "restaurantName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "grossSales": { "type": "number" },
+        "commissionDeducted": { "type": "number" },
+        "amount": { "type": "number" },
+        "channel": { "type": "string", "enum": ["bkash", "nagad", "rocket", "bank", "office_cash"] },
+        "accountNumber": { "type": "string", "minLength": 3, "maxLength": 80 },
+        "notes": { "type": "string", "maxLength": 300 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "paid"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "restaurantId", "ownerId", "restaurantName", "grossSales", "commissionDeducted",
+        "amount", "channel", "accountNumber", "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Public basic profile and status for authenticated users."
+    },
+    "/users/{userId}/private/profile": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-only PII and wallet balance."
+    },
+    "/users/{userId}/addresses/{addressId}": {
+      "schema": { "$ref": "#/entities/CustomerAddress" },
+      "description": "Saved delivery addresses for a customer."
+    },
+    "/users/{userId}/favorites/{favId}": {
+      "schema": { "$ref": "#/entities/UserFavorite" },
+      "description": "Saved favorite restaurants and dishes for a customer."
+    },
+    "/user_roles/{userId}": {
+      "schema": { "$ref": "#/entities/UserRoleRecord" },
+      "description": "Authoritative RBAC role array for each user."
+    },
+    "/service_areas/{zoneId}": {
+      "schema": { "$ref": "#/entities/ServiceArea" },
+      "description": "Alamdanga Upazila / Bangladesh delivery service zones."
+    },
+    "/platform_settings/{docId}": {
+      "schema": { "$ref": "#/entities/PlatformSetting" },
+      "description": "Global delivery and payment settings managed by admin."
+    },
+    "/banners/{bannerId}": {
+      "schema": { "$ref": "#/entities/Banner" },
+      "description": "Dynamic promotional banners."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Dynamic food category catalog."
+    },
+    "/coupons/{code}": {
+      "schema": { "$ref": "#/entities/Coupon" },
+      "description": "Admin-managed promo coupons."
+    },
+    "/coupon_redemptions/{redemptionId}": {
+      "schema": { "$ref": "#/entities/CouponRedemption" },
+      "description": "Per-user coupon redemption history."
+    },
+    "/restaurants/{restaurantId}": {
+      "schema": { "$ref": "#/entities/Restaurant" },
+      "description": "Partner restaurants available in customer browsing."
+    },
+    "/restaurants/{restaurantId}/menu_items/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu catalog items for a restaurant."
+    },
+    "/restaurants/{restaurantId}/staff/{staffUid}": {
+      "schema": { "$ref": "#/entities/RestaurantStaffMember" },
+      "description": "Authorized staff members for a partner restaurant."
+    },
+    "/restaurant_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/RestaurantApplication" },
+      "description": "Partner restaurant applications and confidential business documents pending admin verification."
+    },
+    "/restaurant_settlement_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/RestaurantSettlementRequest" },
+      "description": "Restaurant earnings settlement requests processed by Finance Admin."
+    },
+    "/rider_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/RiderApplication" },
+      "description": "Join Rider applications awaiting admin approval."
+    },
+    "/riders/{riderId}": {
+      "schema": { "$ref": "#/entities/RiderProfile" },
+      "description": "Approved rider operational profiles."
+    },
+    "/rider_payout_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/RiderPayoutRequest" },
+      "description": "Rider payout withdrawals and COD settlement requests."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Core order lifecycle documents."
+    },
+    "/orders/{orderId}/tracking/live": {
+      "schema": { "$ref": "#/entities/OrderLiveTracking" },
+      "description": "Real-time rider GPS coordinates for active deliveries."
+    },
+    "/reviews/{orderId}": {
+      "schema": { "$ref": "#/entities/Review" },
+      "description": "Verified order reviews (1 per delivered order)."
+    },
+    "/review_reports/{reportId}": {
+      "schema": { "$ref": "#/entities/ReviewReport" },
+      "description": "Moderation reports against inappropriate reviews."
+    },
+    "/refund_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/RefundRequest" },
+      "description": "Customer refund requests."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/Notification" },
+      "description": "Customer notifications feed."
+    },
+    "/complaints/{complaintId}": {
+      "schema": { "$ref": "#/entities/Complaint" },
+      "description": "Customer complaints against orders/restaurants/riders."
+    },
+    "/account_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/AccountRequest" },
+      "description": "Account deactivation and deletion requests."
+    },
+    "/wallet_transactions/{txId}": {
+      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "description": "Customer wallet and rider earnings transaction records."
+    },
+    "/support_tickets/{ticketId}": {
+      "schema": { "$ref": "#/entities/SupportTicket" },
+      "description": "Customer and Rider support tickets."
+    },
+    "/support_tickets/{ticketId}/messages/{msgId}": {
+      "schema": { "$ref": "#/entities/SupportMessage" },
+      "description": "Messages belonging to a support ticket."
+    }
+  }
+}

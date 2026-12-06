@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+    --pice-red: #E9232E;
+    --pice-red-dark: #D71920;
+    --pice-orange: #FF8A24;
+    --pice-white: #FFFFFF;
+    --pice-bg: #FFF8F8;
+    --pice-text: #171717;
+    --pice-muted: #777777;
+    --pice-green: #16A34A;
+    --pice-border: #F0DCDC;
+  }
+
+  body {
+    font-family: var(--font-body);
+    background-color: var(--pice-bg);
+    color: var(--pice-text);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .font-mono-nums {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Smooth horizontal category scroll without clutter */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

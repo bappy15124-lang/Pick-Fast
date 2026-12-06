@@ -1,0 +1,6 @@
+{
+  "name": "PICE FAST",
+  "description": "Real-time food delivery platform connecting customers and verified delivery riders.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
